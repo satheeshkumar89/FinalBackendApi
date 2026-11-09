@@ -424,19 +424,24 @@ class MenuItemAvailability(BaseModel):
 class OrderItemResponse(BaseModel):
     id: int
     menu_item_id: int
-    name: Optional[str] = None          # Item name (e.g. "Chicken Burger")
-    image_url: Optional[str] = None     # Item image for apps to display
-    is_vegetarian: Optional[bool] = None
     quantity: int
     price: Decimal
-    special_instructions: Optional[str] = None
+    special_instructions: Optional[str]
 
-    @validator("image_url", pre=True, always=True)
-    def format_item_image_url(cls, v):
-        if not v:
-            return v
-        from app.services.s3_service import s3_service
-        return s3_service.get_file_url(v)
+    # Item details pulled from the related MenuItem
+    item_name: Optional[str] = None
+    image_url: Optional[str] = None
+    is_vegetarian: Optional[bool] = None
+
+    @classmethod
+    def from_orm(cls, obj):
+        instance = super().from_orm(obj)
+        # Pull name & image from the related menu_item relationship
+        if hasattr(obj, "menu_item") and obj.menu_item:
+            instance.item_name = obj.menu_item.name
+            instance.image_url = obj.menu_item.image_url
+            instance.is_vegetarian = obj.menu_item.is_vegetarian
+        return instance
 
     class Config:
         from_attributes = True
