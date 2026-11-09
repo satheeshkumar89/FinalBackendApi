@@ -639,12 +639,16 @@ def get_order_details(
         }
     }
     
-    # Fix items serialization - manual mapping to avoid Pydantic issues if any
+    # Fix items serialization - include item name from menu_item relationship
     items_data = []
     for item in order.items:
+        menu_item = item.menu_item  # relationship: OrderItem → MenuItem
         items_data.append({
             "id": item.id,
             "menu_item_id": item.menu_item_id,
+            "name": menu_item.name if menu_item else None,
+            "image_url": menu_item.image_url if menu_item else None,
+            "is_vegetarian": menu_item.is_vegetarian if menu_item else None,
             "quantity": item.quantity,
             "price": item.price,
             "special_instructions": item.special_instructions

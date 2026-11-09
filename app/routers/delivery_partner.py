@@ -676,13 +676,17 @@ async def get_order_details(
         if restaurant.owner:
             restaurant_phone = restaurant.owner.phone_number
     
-    # Get order items
+    # Get order items with menu item name for display
     order_items = db.query(OrderItem).filter(OrderItem.order_id == order_id).all()
     items_response = []
     for item in order_items:
+        menu_item = item.menu_item  # relationship: OrderItem → MenuItem
         items_response.append(OrderItemResponse(
             id=item.id,
             menu_item_id=item.menu_item_id,
+            name=menu_item.name if menu_item else None,
+            image_url=menu_item.image_url if menu_item else None,
+            is_vegetarian=menu_item.is_vegetarian if menu_item else None,
             quantity=item.quantity,
             price=item.price,
             special_instructions=item.special_instructions

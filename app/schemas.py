@@ -424,10 +424,20 @@ class MenuItemAvailability(BaseModel):
 class OrderItemResponse(BaseModel):
     id: int
     menu_item_id: int
+    name: Optional[str] = None          # Item name (e.g. "Chicken Burger")
+    image_url: Optional[str] = None     # Item image for apps to display
+    is_vegetarian: Optional[bool] = None
     quantity: int
     price: Decimal
-    special_instructions: Optional[str]
-    
+    special_instructions: Optional[str] = None
+
+    @validator("image_url", pre=True, always=True)
+    def format_item_image_url(cls, v):
+        if not v:
+            return v
+        from app.services.s3_service import s3_service
+        return s3_service.get_file_url(v)
+
     class Config:
         from_attributes = True
 
