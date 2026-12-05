@@ -4,7 +4,7 @@ from typing import List
 from datetime import datetime
 from app.database import get_db
 from app.dependencies import get_current_restaurant
-from app.schemas import OrderResponse, OrderStatusUpdate, APIResponse, OrderSummaryResponse, AcceptOrderRequest, RejectOrderRequest, CancelOrderRequest
+from app.schemas import OrderResponse, OrderItemResponse, OrderStatusUpdate, APIResponse, OrderSummaryResponse, AcceptOrderRequest, RejectOrderRequest, CancelOrderRequest
 from app.models import Restaurant, Order, OrderStatusEnum
 from app.utils.timezone import get_ist_now
 # from app.socket_manager import emit_order_update
@@ -618,7 +618,7 @@ def get_order_details(
         "customer_phone": order.customer_phone,
         "delivery_address": order.delivery_address,
         "status": order.status,
-        "items": [OrderResponse.from_orm(order).items] if hasattr(OrderResponse.from_orm(order), 'items') else [item for item in order.items], # Use ORM relationship directly
+        "items": [OrderItemResponse.from_orm(item).dict() for item in order.items],
         "special_instructions": order.special_instructions,
         "subtotal": subtotal,
         "tax_amount": order.tax_amount,
@@ -638,22 +638,6 @@ def get_order_details(
             "completed_at": order.completed_at or order.estimated_delivery_time
         }
     }
-    
-    # Fix items serialization - include item name from menu_item relationship
-    items_data = []
-    for item in order.items:
-        menu_item = item.menu_item  # relationship: OrderItem → MenuItem
-        items_data.append({
-            "id": item.id,
-            "menu_item_id": item.menu_item_id,
-            "name": menu_item.name if menu_item else None,
-            "image_url": menu_item.image_url if menu_item else None,
-            "is_vegetarian": menu_item.is_vegetarian if menu_item else None,
-            "quantity": item.quantity,
-            "price": item.price,
-            "special_instructions": item.special_instructions
-        })
-    order_details["items"] = items_data
     
     return APIResponse(
         success=True,

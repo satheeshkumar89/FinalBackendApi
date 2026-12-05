@@ -468,6 +468,18 @@ class OrderItem(Base):
     order = relationship("Order", back_populates="items")
     menu_item = relationship("MenuItem", back_populates="order_items")
 
+    @property
+    def item_name(self):
+        return self.menu_item.name if self.menu_item else None
+
+    @property
+    def image_url(self):
+        return self.menu_item.image_url if self.menu_item else None
+
+    @property
+    def is_vegetarian(self):
+        return self.menu_item.is_vegetarian if self.menu_item else None
+
 
 class Review(Base):
     __tablename__ = "reviews"
