@@ -41,6 +41,12 @@ class ConnectionManager:
 manager = ConnectionManager()
 
 
+def calculate_restaurant_order_total(order: Order):
+    """Calculate order total for restaurant display (subtotal minus discount, excluding tax/delivery)."""
+    subtotal = sum(item.price * item.quantity for item in order.items) if order.items else 0
+    return max(0, subtotal - (order.discount_amount or 0))
+
+
 def map_to_order_summary(order: Order) -> dict:
     """Map order to summary response"""
     item_count = 0
@@ -50,7 +56,7 @@ def map_to_order_summary(order: Order) -> dict:
     return {
         "order_id": order.id,
         "item_count": item_count,
-        "total_amount": order.total_amount,
+        "total_amount": calculate_restaurant_order_total(order),
         "created_at": order.created_at,
         "payment_method": order.payment_method,
         "status": order.status
@@ -624,7 +630,7 @@ def get_order_details(
         "tax_amount": 0,
         "delivery_fee": 0,
         "discount_amount": order.discount_amount,
-        "total_amount": max(0, subtotal - (order.discount_amount or 0)),
+        "total_amount": calculate_restaurant_order_total(order),
         "payment_method": order.payment_method,
         "payment_status": order.payment_status,
         "timeline": {
