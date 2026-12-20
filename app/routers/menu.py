@@ -12,6 +12,33 @@ from app.models import Restaurant, MenuItem, Category
 router = APIRouter(prefix="/menu", tags=["Menu"])
 
 
+DEFAULT_MENU_CATEGORIES = [
+    "Starters", "Main Course", "Breads", "Rice & Biryani",
+    "Desserts", "Beverages", "Snacks", "Combos",
+    "Ice Cream", "South Indian", "Gravy", "Soup",
+]
+
+
+def ensure_default_categories(db: Session) -> None:
+    """Seed any missing default menu categories into the categories table."""
+    try:
+        existing_names = {
+            name.lower() for (name,) in db.query(Category.name).all() if name
+        }
+        missing = [
+            (i + 1, name)
+            for i, name in enumerate(DEFAULT_MENU_CATEGORIES)
+            if name.lower() not in existing_names
+        ]
+        if not missing:
+            return
+        for order, name in missing:
+            db.add(Category(name=name, display_order=order, is_active=True))
+        db.commit()
+    except Exception:
+        db.rollback()
+
+
 # ============= Category Endpoints =============
 
 @router.get("/categories", response_model=APIResponse)
@@ -19,6 +46,7 @@ def get_menu_categories(
     db: Session = Depends(get_db)
 ):
     """Get all active menu categories"""
+    ensure_default_categories(db)
     categories = db.query(Category).filter(
         Category.is_active == True
     ).order_by(Category.display_order, Category.name).all()
@@ -63,20 +91,8 @@ def get_menu_items_grouped(
     """Get menu items grouped by categories (for UI display)"""
     from collections import defaultdict
     
-    # Check if categories exist, if not, try to seed them (Auto-Healing)
-    category_count = db.query(Category).count()
-    if category_count == 0:
-        try:
-            # Basic seed if table is empty
-            default_cats = [
-                "Starters", "Main Course", "Breads", "Rice & Biryani", 
-                "Desserts", "Beverages", "Snacks", "Combos"
-            ]
-            for i, name in enumerate(default_cats):
-                db.add(Category(name=name, display_order=i+1, is_active=True))
-            db.commit()
-        except Exception:
-            db.rollback() # Ignore errors if seeding fails (e.g. concurrent request)
+    # Ensure default categories exist (Auto-Healing)
+    ensure_default_categories(db)
 
     # Get all menu items for this restaurant
     items = db.query(MenuItem).filter(
