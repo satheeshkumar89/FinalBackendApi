@@ -624,7 +624,7 @@ def get_order_details(
         "tax_amount": 0,
         "delivery_fee": 0,
         "discount_amount": order.discount_amount,
-        "total_amount": order.total_amount,
+        "total_amount": max(0, subtotal - (order.discount_amount or 0)),
         "payment_method": order.payment_method,
         "payment_status": order.payment_status,
         "timeline": {
