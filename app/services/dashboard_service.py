@@ -7,6 +7,16 @@ from app.models import Order, OrderStatusEnum, Restaurant
 
 class DashboardService:
     @staticmethod
+    def _restaurant_earnings_sum():
+        """Sum order amounts excluding tax_amount and delivery_fee."""
+        net_amount = (
+            Order.total_amount
+            - func.coalesce(Order.tax_amount, 0)
+            - func.coalesce(Order.delivery_fee, 0)
+        )
+        return func.sum(func.greatest(0, net_amount))
+
+    @staticmethod
     def get_today_summary(db: Session, restaurant_id: int) -> dict:
         """Get today's dashboard summary"""
         today_start = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
@@ -24,8 +34,8 @@ class DashboardService:
             )
         ).scalar() or 0
         
-        # Total earnings today (only from delivered orders)
-        total_earnings = db.query(func.sum(Order.total_amount)).filter(
+        # Total earnings today (only from delivered orders, excluding tax & delivery fee)
+        total_earnings = db.query(DashboardService._restaurant_earnings_sum()).filter(
             and_(
                 Order.restaurant_id == restaurant_id,
                 Order.created_at >= today_start,
@@ -121,8 +131,8 @@ class DashboardService:
             Order.restaurant_id == restaurant_id
         ).scalar() or 0
         
-        # Total earnings (all time - only delivered orders)
-        total_earnings = db.query(func.sum(Order.total_amount)).filter(
+        # Total earnings (all time - only delivered orders, excluding tax & delivery fee)
+        total_earnings = db.query(DashboardService._restaurant_earnings_sum()).filter(
             and_(
                 Order.restaurant_id == restaurant_id,
                 Order.status == OrderStatusEnum.DELIVERED.value
