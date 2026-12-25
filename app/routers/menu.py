@@ -16,6 +16,7 @@ DEFAULT_MENU_CATEGORIES = [
     "Starters", "Main Course", "Breads", "Rice & Biryani",
     "Desserts", "Beverages", "Snacks", "Combos",
     "Ice Cream", "South Indian", "Gravy", "Soup",
+    "Grocery", "Fish & Chicken Market", "Store", "Pharmacy", "Electronics",
 ]
 
 
