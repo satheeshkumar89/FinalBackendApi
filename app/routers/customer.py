@@ -229,10 +229,10 @@ def calculate_cart_totals(cart: Cart, db: Session = None, address_id: int = None
         if distance_km is None or distance_km <= 2.5:
             delivery_fee = Decimal("40.0")  # ₹40 base fee for up to 2.5 km
         else:
-            # ₹40 base + ₹7 per extra km above 2.5 km, capped at MAX_DELIVERY_FEE (₹150.0)
+            # ₹40 base + ₹14 per extra km round-trip (2 * extra_km * 14) above 2.5 km, capped at MAX_DELIVERY_FEE (₹150.0)
             MAX_DELIVERY_FEE = Decimal("150.0")
             extra_km = distance_km - 2.5
-            calculated_fee = Decimal("40.0") + Decimal(str(round(extra_km * 7.0, 2)))
+            calculated_fee = Decimal("40.0") + Decimal(str(round(extra_km * 2.0 * 14.0, 2)))
             delivery_fee = min(calculated_fee, MAX_DELIVERY_FEE)
     else:
         delivery_fee = Decimal("0.0")
