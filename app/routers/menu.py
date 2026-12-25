@@ -17,6 +17,8 @@ DEFAULT_MENU_CATEGORIES = [
     "Desserts", "Beverages", "Snacks", "Combos",
     "Ice Cream", "South Indian", "Gravy", "Soup",
     "Grocery", "Fish & Chicken Market", "Store", "Pharmacy", "Electronics",
+    "Chicken & Mutton", "Fish & Sea Foods", "Fruits & Vegetable",
+    "Medicine", "Cosmetics", "Napkins", "Baby Products", "Electronic Products",
 ]
 
 
