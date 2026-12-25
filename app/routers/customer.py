@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 from sqlalchemy import desc
 from app.database import get_db
@@ -306,6 +306,7 @@ def add_to_cart(
 
 @router.get("/cart", response_model=APIResponse)
 def get_cart(
+    address_id: Optional[int] = Query(None, description="Optional delivery address ID to calculate delivery fee"),
     db: Session = Depends(get_db),
     current_customer: Optional[Customer] = Depends(get_optional_current_customer)
 ):
@@ -333,7 +334,7 @@ def get_cart(
     return APIResponse(
         success=True,
         message="Cart fetched successfully",
-        data=calculate_cart_totals(cart, db).dict()
+        data=calculate_cart_totals(cart, db, address_id).dict()
     )
 
 
