@@ -83,7 +83,8 @@ def read_root():
         "version": "1.0.0",
         "status": "running",
         "docs_url": "https://dharaidelivery.online/docs",
-        "admin_docs_url": "https://dharaidelivery.online/admin/docs"
+        "admin_docs_url": "https://dharaidelivery.online/admin/docs",
+        "restaurant_onboarding_docs_url": "https://dharaidelivery.online/restaurant-onboarding/docs"
     }
 
 # ============= Dedicated Admin Swagger UI =============
@@ -115,6 +116,53 @@ def get_admin_swagger_ui():
     return get_swagger_ui_html(
         openapi_url="/admin/openapi.json",
         title="FastFoodie Admin Portal API Docs",
+        swagger_favicon_url="https://fastapi.tiangolo.com/img/favicon.png"
+    )
+
+
+# ============= Dedicated Restaurant Create & Approve Swagger UI =============
+RESTAURANT_ONBOARDING_PATHS = {
+    "/auth/send-otp",
+    "/auth/verify-otp",
+    "/restaurant/types",
+    "/restaurant/create",
+    "/restaurant/address",
+    "/restaurant/cuisines/available",
+    "/restaurant/cuisines",
+    "/restaurant/documents/upload-direct",
+    "/restaurant/submit-kyc",
+    "/restaurant/details",
+    "/restaurant/verification-status",
+    "/admin/restaurants/pending",
+    "/admin/restaurants/{restaurant_id}/details",
+    "/admin/restaurants/{restaurant_id}/verify",
+    "/admin/restaurants/all",
+}
+
+
+@app.get("/restaurant-onboarding/openapi.json", include_in_schema=False)
+def get_restaurant_onboarding_openapi():
+    """Generate OpenAPI schema for Restaurant Create & Approve workflow"""
+    onboarding_routes = [
+        route
+        for route in app.routes
+        if getattr(route, "path", "") in RESTAURANT_ONBOARDING_PATHS
+    ]
+
+    return get_openapi(
+        title="FastFoodie Restaurant Create & Approve API",
+        version="1.0.0",
+        description="Dedicated Swagger UI for creating, onboarding, and approving restaurants.",
+        routes=onboarding_routes
+    )
+
+
+@app.get("/restaurant-onboarding/docs", include_in_schema=False)
+def get_restaurant_onboarding_swagger_ui():
+    """Separate Swagger UI for Restaurant Create & Approve"""
+    return get_swagger_ui_html(
+        openapi_url="/restaurant-onboarding/openapi.json",
+        title="Restaurant Create & Approve API Docs",
         swagger_favicon_url="https://fastapi.tiangolo.com/img/favicon.png"
     )
 
